@@ -15,21 +15,6 @@ Extreme summer heat affects urban neighborhoods unevenly depending on vegetation
 - **Eskişehir (`EPSG:32636`):** Higher-elevation continental plateau comparison city to test cross-climate transferability.
 
 > **Scope & Interpretation Note:** Results will represent typical clear-sky daytime surface heat and residential exposure rather than clinical health risk, air temperature, or daily weather. Priority scores will be interpreted within each city, and three pilot cities are not intended to claim nationwide generalization across Türkiye.
-
----
-
-## Current Project Stage
-
-**Status:** `Submission 1 Completed — Idea Proposal, Literature/Data/Technology Review & Raw Data Collection` *(Pre-Implementation)*
-
-- [x] Project Idea Proposal finalized
-- [x] Literature Review, Data Research, and Technology Review completed
-- [x] Raw satellite composites, GHSL settlement/population rasters, DEM, and 2025 TÜİK tables collected
-- [ ] Aligned 100 m × 100 m UTM grid generation and quality filtering (~77,300 candidate cells across the three cities)
-- [ ] Area-weighted raster/vector feature engineering and population-total conservation checks
-- [ ] Spatial cross-validation, Leave-One-City-Out transfer testing, and SHAP association analysis
-- [ ] Within-city priority index, weight-sensitivity checks, and Turkish/English Streamlit web application
-
 ---
 
 ## Alignment with Sustainable Development Goals (SDGs)
