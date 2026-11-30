@@ -1,0 +1,29 @@
+# Environment & credentials
+.env
+.env.*
+!.env.example
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+catboost_info/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Large national/continental archives (>100 MB GitHub limit)
+*.pbf
+*.osm.pbf
+data/raw/**/*.zip
+
+# Future derived & model artifacts (to be generated in upcoming implementation stages)
+data/intermediate/
+data/processed/
+outputs/models/
+logs/
