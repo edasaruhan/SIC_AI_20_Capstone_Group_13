@@ -17,6 +17,7 @@ catboost_info/
 # OS metadata
 .DS_Store
 Thumbs.db
+~$*.docx
 
 # Large national/continental archives (>100 MB GitHub limit)
 *.pbf
