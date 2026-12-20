@@ -1,0 +1,46 @@
+column,role,used_in_lst_model,description
+cell_id,identifier_or_location,False,"Stable city, row and column identifier for the 100 m grid cell."
+city,identifier_or_location,False,Study city.
+row,identifier_or_location,False,Row.
+column,identifier_or_location,False,Column.
+x,identifier_or_location,False,Easting of the 100 m cell centre in the city UTM CRS.
+y,identifier_or_location,False,Northing of the 100 m cell centre in the city UTM CRS.
+spatial_block_1km,identifier_or_location,False,Deterministic 1 km UTM block identifier for spatial cross-validation.
+crs_epsg,identifier_or_location,False,EPSG code of the city UTM coordinate reference system.
+lst_median_k,quality_or_context,False,Lst median k.
+lst_median_c,target,False,"Median valid June-August Landsat surface temperature across 2021-2025, °C."
+lst_std_c,quality_or_context,False,"Standard deviation of valid Landsat surface temperature observations, °C."
+lst_valid_obs_count,quality_or_context,False,Count of valid Landsat observations contributing to the composite.
+lst_qa_valid_flag,quality_or_context,False,One when at least five valid Landsat observations are available.
+ndvi_median,model_feature,True,Ndvi median.
+ndbi_median,model_feature,True,Ndbi median.
+albedo_liang,model_feature,True,Albedo liang.
+dw_water_frac,model_feature,True,Dw water frac.
+dw_trees_frac,model_feature,True,Dw trees frac.
+dw_grass_frac,model_feature,True,Dw grass frac.
+dw_flooded_vegetation_frac,model_feature,True,Dw flooded vegetation frac.
+dw_crops_frac,model_feature,True,Dw crops frac.
+dw_shrub_and_scrub_frac,model_feature,True,Dw shrub and scrub frac.
+dw_built_frac,model_feature,True,Dw built frac.
+dw_bare_frac,model_feature,True,Dw bare frac.
+dw_snow_and_ice_frac,quality_or_context,False,Dw snow and ice frac.
+dw_valid_obs_count,quality_or_context,False,Dynamic World observation count; quality field only.
+elevation_m,model_feature,True,Elevation m.
+slope_deg,model_feature,True,Slope deg.
+ghsl_built_surface_m2,quality_or_context,False,Ghsl built surface m2.
+ghsl_built_height_m,model_feature,True,Ghsl built height m.
+ghsl_population_2020,exposure_or_interpretation,False,Area-weighted 2020 GHSL residential population estimate; exposure only.
+ghsl_coverage,quality_or_context,False,Ghsl coverage.
+wc_trees_frac,external_validation,False,Wc trees frac.
+wc_shrub_frac,external_validation,False,Wc shrub frac.
+wc_grass_frac,external_validation,False,Wc grass frac.
+wc_crops_frac,external_validation,False,Wc crops frac.
+wc_built_frac,external_validation,False,Wc built frac.
+wc_bare_frac,external_validation,False,Wc bare frac.
+wc_water_frac,external_validation,False,Wc water frac.
+wc_wetland_frac,external_validation,False,Wc wetland frac.
+ghsl_smod_class,quality_or_context,False,2020 GHSL Degree of Urbanisation settlement class.
+is_urban,quality_or_context,False,"True for GHSL-SMOD classes 21, 22, 23 or 30."
+ghsl_built_surface_frac,model_feature,True,Ghsl built surface frac.
+dw_vegetation_frac,exposure_or_interpretation,False,Sum of Dynamic World vegetation-related probabilities.
+vegetation_deficit,exposure_or_interpretation,False,One minus Dynamic World vegetation probability; interpretation layer.

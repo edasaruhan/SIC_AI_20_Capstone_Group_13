@@ -31,7 +31,7 @@ Raw datasets are organized under `data/raw/` (`GeoTIFF`, `CSV/XLS`, and `OSM PBF
 
 | Dataset | Source | Coverage / Epoch | Format | Planned Role |
 |---|---|---|---|---|
-| **Landsat 8 & 9 Collection 2 Level-2** | USGS (via Google Earth Engine) | June–August 2021–2025 | `GeoTIFF` | Planned target (equal-year mean of valid annual summer median LST in °C, checked for matched temporal coverage), `NDVI`, `NDBI`, and cloud/thermal QA filtering |
+| **Landsat 8 & 9 Collection 2 Level-2** | USGS (via Google Earth Engine) | June–August 2021–2025 | `GeoTIFF` | Five-year median composite of valid summer observations for LST, NDVI, NDBI, and albedo, with observation-count and QA layers |
 | **Dynamic World V1 & ESA WorldCover** | Google / ESA (via GEE) | Summer 2021–2025 (`DW`); 2021 (`WorldCover`) | `GeoTIFF` | 10 m land-cover probability fractions aggregated to 100 m cells (`WorldCover` retained for external cross-checking) |
 | **Copernicus DEM GLO-30** | ESA / Copernicus | Static 30 m DEM | `GeoTIFF` | Terrain elevation and slope controls |
 | **GHSL P2023A (`SMOD`, `BUILT_S`, `POP`, `BUILT_H`)** | European Commission JRC | 2020 (`BUILT_H`: 2018) | `GeoTIFF` (`ESRI:54009`) | Urban study boundaries, built-up surface/height features, and area-weighted residential population exposure |
@@ -50,13 +50,41 @@ Raw datasets are organized under `data/raw/` (`GeoTIFF`, `CSV/XLS`, and `OSM PBF
 
 ---
 
-## Repository Structure (Stage 1)
+## Reproducible Data Preparation
+
+The current data-preparation stage uses the supplied 2021–2025 five-year summer composites directly. It does not require separate annual files because the study target is typical summer surface heat rather than a year-to-year trend. The pipeline aligns all layers to each city's 100 m Landsat grid, applies the GHSL urban mask and Landsat QA rule, derives interpretable features, and writes model-ready CSV and Parquet files together with QA tables and EDA figures.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-data-preparation.txt
+.venv/bin/python scripts/run_data_preparation.py
+.venv/bin/pytest -q tests/test_data_preparation.py
+```
+
+The output keeps physical values in their original units. Any scaling or feature selection must be fitted only on training folds during model development. The `spatial_block_1km` field is a grouping key for spatial cross-validation, while `city` supports Leave-One-City-Out evaluation. Population is retained as an exposure variable and is not included among the LST predictors.
+
+## Repository Structure (Data Preparation Stage)
 
 ```text
 HeatShield-Turkiye/
 ├── README.md
 ├── requirements.txt
+├── requirements-data-preparation.txt
+├── pytest.ini
 ├── .gitignore
+├── scripts/
+│   ├── gee_landsat_reference.py
+│   └── run_data_preparation.py
+├── src/heatshield_data/
+│   ├── pipeline.py
+│   └── reporting.py
+├── tests/
+│   └── test_data_preparation.py
+├── outputs/data_preparation/
+│   ├── heatshield_model_ready.csv
+│   ├── heatshield_model_ready.parquet
+│   ├── figures/
+│   └── tables/
 ├── docs/
 │   ├── HeatShield_Turkiye_Group13_Idea_Proposal.pdf
 │   └── HeatShield_Turkiye_Literature_Data_Technology_Submission1.pdf

@@ -1,0 +1,5 @@
+city,footprint_cells,urban_cells,urban_landsat_qa_cells,urban_ghsl_covered_cells,model_ready_cells
+diyarbakir,51088,14330,14310,14307,14307
+eskisehir,53667,14076,14062,14062,14062
+sanliurfa,34560,10147,10144,10144,10144
+ALL,139315,38553,38516,38513,38513

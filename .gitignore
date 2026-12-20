@@ -6,6 +6,7 @@
 # Python virtual environments & caches
 .venv/
 venv/
+.uv-cache/
 __pycache__/
 *.py[cod]
 .pytest_cache/

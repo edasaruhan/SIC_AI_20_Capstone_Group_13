@@ -1,0 +1,29 @@
+{
+  "target": "lst_median_c",
+  "model_features": [
+    "ndvi_median",
+    "ndbi_median",
+    "albedo_liang",
+    "dw_water_frac",
+    "dw_trees_frac",
+    "dw_grass_frac",
+    "dw_flooded_vegetation_frac",
+    "dw_crops_frac",
+    "dw_shrub_and_scrub_frac",
+    "dw_built_frac",
+    "dw_bare_frac",
+    "ghsl_built_surface_frac",
+    "ghsl_built_height_m",
+    "elevation_m",
+    "slope_deg"
+  ],
+  "excluded_from_lst_model": {
+    "ghsl_population_2020": "Exposure layer, not a physical LST predictor.",
+    "x_y_and_city": "Location identifiers retained for spatial validation only.",
+    "spatial_block_1km": "Grouping key retained for spatial cross-validation only.",
+    "landsat_and_dynamic_world_counts": "Quality fields, not physical predictors.",
+    "worldcover_columns": "External land-cover cross-check only.",
+    "dw_snow_and_ice_frac": "Reference probability omitted to avoid compositional redundancy."
+  },
+  "random_seed": 42
+}
