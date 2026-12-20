@@ -25,11 +25,11 @@ Extreme summer heat affects urban neighborhoods unevenly depending on vegetation
 
 ---
 
-## Collected Raw Data & Planned Formats
+## Data Sources and Processing
 
-Raw datasets are organized under `data/raw/` (`GeoTIFF`, `CSV/XLS`, and `OSM PBF`), with `GeoParquet` and `GeoPackage` planned for processed 100 m UTM grids:
+The modeling table combines multi-source raster layers on snapped 100 m UTM grids. The data-preparation outputs are provided as CSV and Parquet files under `outputs/data_preparation/`.
 
-| Dataset | Source | Coverage / Epoch | Format | Planned Role |
+| Dataset | Source | Coverage / Epoch | Format | Role |
 |---|---|---|---|---|
 | **Landsat 8 & 9 Collection 2 Level-2** | USGS (via Google Earth Engine) | June–August 2021–2025 | `GeoTIFF` | Five-year median composite of valid summer observations for LST, NDVI, NDBI, and albedo, with observation-count and QA layers |
 | **Dynamic World V1 & ESA WorldCover** | Google / ESA (via GEE) | Summer 2021–2025 (`DW`); 2021 (`WorldCover`) | `GeoTIFF` | 10 m land-cover probability fractions aggregated to 100 m cells (`WorldCover` retained for external cross-checking) |
@@ -42,17 +42,33 @@ Raw datasets are organized under `data/raw/` (`GeoTIFF`, `CSV/XLS`, and `OSM PBF
 
 ---
 
-## Planned Machine Learning & Prioritization Approach
+## Data Preparation and Model Exploration
 
-1. **Preprocessing & Leakage Prevention:** Cloud and thermal-quality filtering, snapped 100 m UTM grid alignment, area-weighted aggregation with population-total checks, and explicit missing-data reporting. All scaling, feature selection, and hyperparameter tuning will remain strictly inside training folds. Population and provincial TÜİK indicators will never be used as LST model predictors.
-2. **Physical LST Modeling & Validation:** **Histogram-Based Gradient Boosting Regression** is proposed as the main model, benchmarked against Linear Regression, Ridge, Random Forest, XGBoost, and CatBoost using identical spatial cross-validation folds and **Leave-One-City-Out (LOCO)** transfer tests (`R²`, `MAE`, `RMSE`).
-3. **Explainability & Within-City Priority Index:** `SHAP` will explain model associations. The proposed priority index will combine modeled heat and residential population after within-city normalization using equal initial weights alongside weight-sensitivity checks, while vegetation deficit will be reported as a separate intervention indicator.
+1. **Preprocessing and leakage prevention:** Cloud, shadow, cirrus, snow, radiometric-saturation, and thermal-uncertainty filtering are applied before export. All layers are aligned to city-specific 100 m UTM grids. Population is retained only for the later exposure layer and is not used to predict LST.
+2. **Modeling table:** The final table contains **38,513 quality-controlled urban grid cells**, the LST target (`lst_median_c`), and **15 physical environmental predictors**. It contains no duplicate cell identifiers, missing predictor values, or non-finite numeric values.
+3. **Spatial validation:** Six regressors are compared using identical 5-fold `GroupKFold` splits based on 564 deterministic 1 km spatial blocks. Scaling and hyperparameter selection are performed inside the training folds. A 2 km block-size sensitivity analysis and three-fold **Leave-One-City-Out (LOCO)** evaluation are also reported.
+4. **Selected model:** **XGBoost** is selected as the primary model based on spatial-CV accuracy, runtime, same-climate transfer, and verified TreeSHAP support. HistGBM remains a close scikit-learn alternative.
+
+### Model Exploration Results
+
+| Model | 1 km Spatial CV R² | MAE (°C) | RMSE (°C) | 2 km RMSE (°C) |
+|---|---:|---:|---:|---:|
+| **XGBoost** | **0.9004** | **1.012** | **1.332** | 1.429 |
+| HistGBM | 0.8975 | 1.025 | 1.351 | 1.434 |
+| CatBoost | 0.8974 | 1.030 | 1.351 | **1.428** |
+| Random Forest | 0.8880 | 1.072 | 1.412 | 1.474 |
+| Ridge Regression | 0.7046 | 1.816 | 2.293 | 2.327 |
+| Linear Regression | 0.7046 | 1.816 | 2.293 | 2.326 |
+
+LOCO results show useful transfer between the two semi-arid cities. Transfer to Eskişehir has a strong macro-climate baseline shift, so absolute cross-city predictions are not interpreted as reliable without calibration. Bias-adjusted errors and rank correlations are reported to separate within-city spatial pattern transfer from the city-level temperature offset.
+
+TreeSHAP groups topography, spectral indices, vegetation cover, and built morphology as the dominant modeled driver families. These are model associations and should not be interpreted as causal effects.
 
 ---
 
 ## Reproducible Data Preparation
 
-The current data-preparation stage uses the supplied 2021–2025 five-year summer composites directly. It does not require separate annual files because the study target is typical summer surface heat rather than a year-to-year trend. The pipeline aligns all layers to each city's 100 m Landsat grid, applies the GHSL urban mask and Landsat QA rule, derives interpretable features, and writes model-ready CSV and Parquet files together with QA tables and EDA figures.
+The data-preparation stage uses the supplied 2021–2025 five-year summer composites directly. Separate annual files are not required because the study target is typical summer surface heat rather than a year-to-year trend. The pipeline aligns all layers to each city's 100 m Landsat grid, applies the GHSL urban mask and Landsat QA rule, derives interpretable features, and writes model-ready CSV and Parquet files together with QA tables and EDA figures.
 
 ```bash
 python3 -m venv .venv
@@ -63,7 +79,13 @@ python3 -m venv .venv
 
 The output keeps physical values in their original units. Any scaling or feature selection must be fitted only on training folds during model development. The `spatial_block_1km` field is a grouping key for spatial cross-validation, while `city` supports Leave-One-City-Out evaluation. Population is retained as an exposure variable and is not included among the LST predictors.
 
-## Repository Structure (Data Preparation Stage)
+## Repository Status
+
+- **Included:** reproducible data-preparation pipeline, unit tests, model-ready CSV/Parquet files, QA tables, EDA figures, and the combined data-preparation/model-exploration report.
+- **Documented in the final report:** model selection, spatial CV, LOCO evaluation, residual diagnostics, and TreeSHAP findings.
+- **Pending model-code handoff:** the model-exploration implementation and its generated artifacts will be added after the modeling code is shared by its author. The results above are therefore report-backed but are not yet independently rerunnable from this repository.
+
+## Repository Structure
 
 ```text
 HeatShield-Turkiye/
@@ -86,6 +108,9 @@ HeatShield-Turkiye/
 │   ├── figures/
 │   └── tables/
 ├── docs/
+│   ├── HeatShield_Turkiye_Data_Prep_and_Model_Exploration_Final.pdf
+│   ├── HeatShield_Turkiye_Data_Preparation_Feature_Engineering.md
+│   ├── DATA_PREPARATION_HANDOFF.md
 │   ├── HeatShield_Turkiye_Group13_Idea_Proposal.pdf
 │   └── HeatShield_Turkiye_Literature_Data_Technology_Submission1.pdf
 └── data/
